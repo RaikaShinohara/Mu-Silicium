@@ -6,8 +6,12 @@ gDeviceMemoryDescriptorEx[] = {
   // Name, Address, Length, HobOption, ResourceAttribute, ArmAttributes, ResourceType, MemoryType
 
   // DDR Regions
-  {"Hyperisor",          0x80000000, 0x00600000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN},
-  {"Axon DMA",           0x80600000, 0x00100000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN},
+  // r9q dual boot (alarm-r9qb2): the slots of "Hyperisor", "Axon DMA", "SOD Test" and
+  // "Guest VM" now declare the four largest ranges Samsung's ABL gives the kernel and this
+  // table left out (~870 MiB: Linux sees 4.92 GiB instead of 4.2). Same change as
+  // DualBoot/fix-uefi-memmap.py makes in the official v3.0.1 FD, entry for entry.
+  {"RAM Partition",      0xB0200000, 0x0A600000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},  // was Hyperisor 0x80000000
+  {"RAM Partition",      0x81200000, 0x04000000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},  // was Axon DMA 0x80600000
   {"BOOT",               0x80700000, 0x00100000, AddMem, MEM_RES, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
 //  {"RAM Partition",      0x80800000, 0x00060000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
   {"AOP CMD DB",         0x80860000, 0x00020000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
@@ -34,9 +38,9 @@ gDeviceMemoryDescriptorEx[] = {
 
   // Memory Hole: 0xBA800000 -> 0xC0000000 (0x05800000)
 
-  {"SOD Test",           0xC0000000, 0x0A100000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN},
+  {"RAM Partition",      0xC0000000, 0x10000000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},  // was SOD Test 0xC0000000
  // {"RAM Partition",      0xCA100000, 0x05F00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
-  {"Guest VM",           0xD0000000, 0x08800000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN},
+  {"RAM Partition",      0xA0002000, 0x100FE000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},  // was Guest VM 0xD0000000
  // {"RAM Partition",      0xD8800000, 0x01800000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
   {"TZApps Reserved",    0xDA000000, 0x06000000, HobOnlyNoCacheSetting, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
   //{"RAM Partition",      0xE0000000, 0x03100000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN}, // Broken?
