@@ -11,23 +11,24 @@ that boots on this phone's bootloader (the r9q builds of later versions hang in 
 
 ## What the releases use
 
-The release ZIP is built from the **official v3.0.1 FD** (`Mu-r9q.tar`), changed with two
-scripts that check every byte they touch:
+From release v1.2.0 of alarm-r9qb2 on, the ZIP carries **this branch built in RELEASE mode**
+(`build-release.sh`; the official v3.0.1 FD is a DEBUG build and prints its log on the
+screen). It has this port's two fixes, as source:
 
-| Script | Change |
-|---|---|
-| `fix-uefi-memmap.py` | four entries of the memory table become RAM: Linux gets 4.92 GiB instead of 4.2 (68 bytes) |
-| `fix-uefi-mmu.py` | ArmCpuDxe and DynamicRamDxe no longer split a live 2 MiB block with the MMU off, which crashed the UEFI after a software restart (one instruction each, inside the LZMA volume) |
+- `../Library/DeviceMemoryMapLib/DeviceMemoryMapLib.c`: four entries of the memory table
+  become RAM, so Linux gets 4.92 GiB instead of 4.2;
+- `ArmMmuLib-keep-live-blocks.patch` (for `Silicon/Arm/Mu_Tiano`): ArmMmuLib no longer
+  splits a live 2 MiB block with the MMU off, which crashed the UEFI after a software
+  restart.
 
-The same changes as source, in this branch:
+Tested on the phone (SHA-256 `f288bf8e09f0546394d2a01c4bde531bfe98d53551f263305246429b71effc8f`;
+a rebuild gave the same bytes): Arch booted through it and came back by itself 6 times out
+of 6, about as fast as the official DEBUG build or slightly faster, without the log.
 
-- `../Library/DeviceMemoryMapLib/DeviceMemoryMapLib.c`: the memory table (entry for entry
-  what `fix-uefi-memmap.py` writes);
-- `ArmMmuLib-keep-live-blocks.patch`: for `Silicon/Arm/Mu_Tiano`
-  (`git -C Silicon/Arm/Mu_Tiano apply ../../../Platforms/Samsung/r9qPkg/DualBoot/ArmMmuLib-keep-live-blocks.patch`).
-
-The FD that was tested on the phone is the official one plus the two scripts; a build of
-this branch from source has not been tested.
+Earlier releases used the official v3.0.1 FD changed with two scripts that check every
+byte they touch: `fix-uefi-memmap.py` (68 bytes, the same memory table) and
+`fix-uefi-mmu.py` (one instruction in ArmCpuDxe and in DynamicRamDxe, inside the LZMA
+volume).
 
 ## The dual boot pieces
 
