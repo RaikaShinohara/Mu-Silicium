@@ -1,0 +1,18 @@
+--- a/UefiCpuPkg/Library/ArmMmuLib/AArch64/ArmMmuLibCore.c
++++ b/UefiCpuPkg/Library/ArmMmuLib/AArch64/ArmMmuLibCore.c
+@@ -206,6 +206,15 @@
+     {
+       DisableMmu = TRUE;
+       DEBUG ((DEBUG_WARN, "%a: splitting block entry with MMU disabled\n", __func__));
++      //
++      // r9q (SM8350): with the MMU turned off for the update the CPU never
++      // executes again (synchronous exception on the return address, after a
++      // software restart with USB connected). Leave the live block as a block,
++      // with the attributes it already has; the caller goes on with the next
++      // entry. Same as DualBoot/fix-uefi-mmu.py does to the official v3.0.1 FD
++      // (ArmCpuDxe and DynamicRamDxe).
++      //
++      return;
+     }
+ 
+     mReplaceLiveEntryFunc (Entry, Value, RegionStart, DisableMmu);
